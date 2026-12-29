@@ -33,8 +33,8 @@ from random import choice, randint
 
 help_msg = r'''
 USAGE
-  unimatrix [-a] [-b] [-c COLOR] [-f] [-g COLOR] [-h] [-l CHARACTER_LIST] [-n]
-            [-o] [-s SPEED] [-u CUSTOM_CHARACTERS]
+  unimatrix [-a] [-b] [-c COLOR] [-f] [-g COLOR] [-h] [-i] [-l CHARACTER_LIST]
+            [-n] [-o] [-s SPEED] [-t TIME] [-u CUSTOM_CHARACTERS] [-w]
 
 OPTIONAL ARGUMENTS
   -a                   Asynchronous scroll. Lines will move at varied speeds.
@@ -51,7 +51,7 @@ OPTIONAL ARGUMENTS
 
   -h                   Show this help message and exit
 
-  -i                   Ignore keyboard
+  -i                   Ignore keyboard input
 
   -l CHARACTER_LIST    Select character set(s) using a string over letter
                        codes (see CHARACTER SETS below.)
@@ -72,7 +72,8 @@ OPTIONAL ARGUMENTS
 
   -w                   Single-wave mode: Does a single burst of green rain,
                        exits. You can put in a .bashrc file to run when your
-                       terminal launches. Works well with speed at 95.
+                       terminal launches.  Works well with speed at 95.  See -i
+                       to not block keyboard input during visual effect.
 
 LONG ARGUMENTS
   -a --asynchronous
@@ -86,7 +87,7 @@ LONG ARGUMENTS
   -s --speed=SPEED
   -n --no-bold
   -o --status-off
-  -t --time
+  -t --time=TIME
   -u --custom-characters=CUSTOM_CHARACTERS
   -w --single-wave
 
@@ -97,7 +98,7 @@ CHARACTER SETS
   a   Lowercase alphabet
   A   Uppercase alphabet
   b   Lowercase Glagolitic alphabet
-  B   Upprecase Glagolitic alphabet
+  B   Uppercase Glagolitic alphabet
   c   Lowercase Russian Cyrillic alphabet
   C   Uppercase Russian Cyrillic alphabet
   e   A few common emoji ( ☺☻✌♡♥❤⚘❀❃❁✼☀✌♫♪☃❄❅❆☕☂★ )
@@ -112,7 +113,7 @@ CHARACTER SETS
   r   Lowercase Roman numerals ( mcclllxxxxvvvvviiiiii )
   R   Uppercase Roman numerals ( MCCLLLXXXXVVVVVIIIIII )
   s   A subset of symbols actually used in the Matrix films ( -=*_+|:<>" )
-  S   All common keyboard symbols ( `-=~!z#$%^&*()_+[]{}|\\;':",./<>?" )
+  S   All common keyboard symbols ( `-=~!@#$%^&*()_+[]{}|\;':",./<>? )
   u   Custom characters selected using -u switch
 
   For example: '-l naAS' or '--character-list=naAS' will give something similar
@@ -124,12 +125,13 @@ CHARACTER SETS
   * With most modern Linux terminals (gnome-terminal, konsole, lxterminal,
     xfce4-terminal, mate-terminal) simply having the font installed system-wide
     is enough. The terminal will fall back to it for the Klingon, meaning that
-    you don't have to select the font in your terminal settings. 'Horta' seems
-    not to work in Konsole. Fonts may need to be set manually as fallbacks in
+    you don't have to select it in your terminal settings.  'Horta' seems not
+    to work in Konsole.  Fonts may need to be set manually as fallbacks in
     .Xresources for older terminals, such as urxvt and xterm.
 
 KEYBOARD CONTROL
-  SPACE, CTRL-c or q   exit
+  SPACE, ESC, q,       exit
+    or CTRL-c
   - or LEFT            decrease speed by 1
   + or RIGHT           increase speed by 1
   [ or DOWN            decrease speed by 10
@@ -162,6 +164,23 @@ EXAMPLES
 
 ### Set up parser and apply arguments settings
 
+colors_str = {
+    'green': curses.COLOR_GREEN,
+    'red': curses.COLOR_RED,
+    'blue': curses.COLOR_BLUE,
+    'white': curses.COLOR_WHITE,
+    'yellow': curses.COLOR_YELLOW,
+    'cyan': curses.COLOR_CYAN,
+    'magenta': curses.COLOR_MAGENTA,
+    'black': curses.COLOR_BLACK,
+    'default': -1}
+
+# Color names in the order of the number keys that select them
+color_names = ('Green', 'Red', 'Blue', 'White', 'Yellow', 'Cyan', 'Magenta',
+               'Black', 'default')
+fg_keys = dict(zip(map(ord, '123456789'), color_names))
+bg_keys = dict(zip(map(ord, '!@#$%^&*('), color_names))
+
 parser = argparse.ArgumentParser(add_help=False)
 
 parser.add_argument('-a', '--asynchronous',
@@ -174,14 +193,18 @@ parser.add_argument('-c', '--color',
                     default='green',
                     help='one of: green (default), red, blue, white, yellow, \
                           cyan, magenta, black',
-                    type=str)
+                    metavar='COLOR',
+                    type=str.lower,
+                    choices=colors_str)
 parser.add_argument('-f', '--flashers',
                     action='store_true',
                     help='some characters will continuously change in place')
 parser.add_argument('-g', '--bg-color',
                     default='default',
                     help='background color (see -c)',
-                    type=str)
+                    metavar='COLOR',
+                    type=str.lower,
+                    choices=colors_str)
 parser.add_argument('-h', '--help',
                     help='display extended usage information and exit.',
                     action='store_true')
@@ -224,8 +247,8 @@ char_set = {
     'A': 'QWERTYUIOPASDFGHJKLZXCVBNM',
     'b': 'ⰰⰱⰲⰳⰴⰼⰵⰶⰷⰸⱚⰺⰻⰽⰾⰿⱞⱀⱁⱂⱃⱄⱅⱛⱆⱇⱈⱉⱋⱌⱍⱎⱏⱜⰹⱐⱓⱑⱔⱕⱗⱘⱙⱊⱝⱒⱖ',
     'B': 'ⰀⰁⰂⰃⰄⰌⰅⰆⰇⰈⰪⰊⰋⰍⰎⰏⰮⰐⰑⰒⰓⰔⰕⰫⰖⰗⰘⰙⰛⰜⰝⰞⰟⰬⰉⰠⰣⰡⰤⰥⰧⰨⰩⰚⰭⰢⰦ',
-    'c': 'абвгдежзиклмнопрстуфхцчшщъыьэюя',
-    'C': 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',
+    'c': 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+    'C': 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',
     'e': '☺☻✌♡♥❤⚘❀❃❁✼☀✌♫♪☃❄❅❆☕☂★',
     'g': 'αβγδεζηθικλμνξοπρστυφχψως',
     'G': 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ',
@@ -234,25 +257,14 @@ char_set = {
          '1234567890-=*_+|:<>"-=*_+|:<>"-=*_+|:<>"-=*_+|:<>"',
     'n': '1234567890',
     'o': 'qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM1234567890'
-         r'`-=~!@#$%^&*()_+[]{}|\;\':",./<>?"',
+         r'''`-=~!@#$%^&*()_+[]{}|\;':",./<>?''',
     'p': '',
     'P': '',
     'r': 'mcclllxxxxvvvvviiiiii',
     'R': 'MCCLLLXXXXVVVVVIIIIII',
     's': '-=*_+|:<>"',
-    'S': r'`-=~!@#$%^&*()_+[]{}|\;\':",./<>?"',
+    'S': r'''`-=~!@#$%^&*()_+[]{}|\;':",./<>?''',
     'u': args.custom_characters}
-
-colors_str = {
-    'green': curses.COLOR_GREEN,
-    'red': curses.COLOR_RED,
-    'blue': curses.COLOR_BLUE,
-    'white': curses.COLOR_WHITE,
-    'yellow': curses.COLOR_YELLOW,
-    'cyan': curses.COLOR_CYAN,
-    'magenta': curses.COLOR_MAGENTA,
-    'black': curses.COLOR_BLACK,
-    'default': -1}
 
 start_color = colors_str[args.color]
 start_bg = colors_str[args.bg_color]
@@ -260,10 +272,7 @@ start_bg = colors_str[args.bg_color]
 speed = args.speed
 start_delay = min(max((100 - speed) * 10, 0), 10990)
 
-runtime = None
-
-if args.time is not None:
-    runtime = args.time
+runtime = args.time
 
 # "-l" option has been used
 if args.character_list:
@@ -272,8 +281,8 @@ if args.character_list:
         try:
             chars += char_set[letter]
         except KeyError:
-            print(f"Letter '{letter}' does not represent a valid character list.")
-            sys.exit()
+            parser.error(f"Letter '{letter}' does not represent a valid "
+                         "character list.")
 
 # "-l" not used, but "-u" is set
 elif args.custom_characters:
@@ -284,14 +293,48 @@ else:
     chars = char_set['m']
 
 if not chars:
-    print("Selected character set is empty. If using 'u' in --character-list, "
-          "also pass --custom-characters with a non-empty string.")
-    sys.exit()
+    parser.error("Selected character set is empty.  If using 'u' in "
+                 "--character-list, also pass --custom-characters with a "
+                 "non-empty string.")
 
 if args.no_bold:
     args.all_bold = False
 
-chars_len = len(chars) - 1
+
+### Helper functions
+
+def safe_addstr(screen, y, x, text, attr):
+    """
+    Writes text to the screen, ignoring the error that curses raises when the
+    text runs off the screen or fills its last cell.
+    """
+    try:
+        screen.addstr(y, x, text, attr)
+    except curses.error:
+        pass
+
+
+def exit_if_expired(deadline):
+    """
+    Exits once the time.monotonic() value in deadline has passed.  A deadline
+    of None never expires.
+    """
+    if deadline is not None and time.monotonic() >= deadline:
+        sys.exit()
+
+
+def wait_for_next_frame(key, deadline):
+    """
+    Sleeps for the current delay in slices of at most 100 ms, so that the
+    keyboard and the "-t" time limit still respond at low speeds.
+    """
+    start = time.monotonic()
+    # A keypress can change key.delay, so read it again for every slice.
+    while (left := key.delay - (time.monotonic() - start) * 1000) > 0:
+        curses.napms(min(100, max(1, round(left))))
+        exit_if_expired(deadline)
+        while key.get():
+            pass
 
 
 ### Classes
@@ -316,10 +359,8 @@ class Canvas:
 
         # Draw a background
         for x in range(self.row_count):
-            try:
-                screen.addstr(x, 0, ' ' * self.col_count, curses.color_pair(1))
-            except curses.error:
-                pass
+            safe_addstr(screen, x, 0, ' ' * self.col_count,
+                        curses.color_pair(1))
 
 
 class Status:
@@ -328,7 +369,6 @@ class Status:
     """
 
     def __init__(self, screen):
-        curses.init_pair(3, curses.COLOR_BLACK, curses.COLOR_WHITE)
         self.screen = screen
         self.countdown = 0
         self.last_message = ''
@@ -339,7 +379,7 @@ class Status:
         """
         if not args.status_off:
             message_str = message.ljust(11)
-            self.screen.addstr(0, 0, message_str, curses.color_pair(3))
+            safe_addstr(self.screen, 0, 0, message_str, curses.color_pair(3))
             self.last_message = message_str
             # More frames for faster speeds:
             self.countdown = (100 // (delay // 10 + 1)) + 2
@@ -348,14 +388,14 @@ class Status:
         """
         Used to keep refreshing status message until countdown runs out
         """
-        message_str = self.last_message
-        self.screen.addstr(0, 0, message_str, curses.color_pair(3))
+        safe_addstr(self.screen, 0, 0, self.last_message,
+                    curses.color_pair(3))
 
     def clear(self):
         """
         Erases message with spaces when the countdown runs out
         """
-        self.screen.addstr(0, 0, ' ' * 11, curses.color_pair(1))
+        safe_addstr(self.screen, 0, 0, ' ' * 11, curses.color_pair(1))
 
 
 class Column:
@@ -503,45 +543,11 @@ class KeyHandler:
             self.delay = max(self.delay - 100, 0)
             self.show_speed()
 
-        # Foreground color control
-        elif kp == ord('1'):
-            self.set_fg_color('Green')
-        elif kp == ord('2'):
-            self.set_fg_color('Red')
-        elif kp == ord('3'):
-            self.set_fg_color('Blue')
-        elif kp == ord('4'):
-            self.set_fg_color('White')
-        elif kp == ord('5'):
-            self.set_fg_color('Yellow')
-        elif kp == ord('6'):
-            self.set_fg_color('Cyan')
-        elif kp == ord('7'):
-            self.set_fg_color('Magenta')
-        elif kp == ord('8'):
-            self.set_fg_color('Black')
-        elif kp == ord('9'):
-            self.set_fg_color('default')
-
-        # Background color control
-        elif kp == ord('!'):
-            self.set_bg_color('Green')
-        elif kp == ord('@'):
-            self.set_bg_color('Red')
-        elif kp == ord('#'):
-            self.set_bg_color('Blue')
-        elif kp == ord('$'):
-            self.set_bg_color('White')
-        elif kp == ord('%'):
-            self.set_bg_color('Yellow')
-        elif kp == ord('^'):
-            self.set_bg_color('Cyan')
-        elif kp == ord('&'):
-            self.set_bg_color('Magenta')
-        elif kp == ord('*'):
-            self.set_bg_color('Black')
-        elif kp == ord('('):
-            self.set_bg_color('default')
+        # Color control
+        elif kp in fg_keys:
+            self.set_fg_color(fg_keys[kp])
+        elif kp in bg_keys:
+            self.set_bg_color(bg_keys[kp])
 
         return True
 
@@ -574,9 +580,14 @@ class KeyHandler:
         """
         On 'o' keypress, turn status display on or off
         """
-        args.status_off = not args.status_off
-        on_off = 'off' if args.status_off else 'on'
-        self.stat.update(f'Status: {on_off}', self.delay)
+        if args.status_off:
+            args.status_off = False
+            self.stat.update('Status: on', self.delay)
+        else:
+            # Post the message first, since update() does nothing once the
+            # status display is off.
+            self.stat.update('Status: off', self.delay)
+            args.status_off = True
 
 
 class Writer:
@@ -588,36 +599,39 @@ class Writer:
     def __init__(self, screen):
         self.screen = screen
         self.screen.scrollok(0)
-        curses.curs_set(0)
-        curses.use_default_colors()
+        try:
+            curses.curs_set(0)
+        except curses.error:
+            # The terminal cannot hide its cursor.
+            pass
+        try:
+            curses.use_default_colors()
+        except curses.error:
+            sys.exit('unimatrix: this terminal does not support the colors '
+                     'it needs')
         curses.init_pair(1, start_color, start_bg)
         curses.init_pair(2, curses.COLOR_WHITE, start_bg)
         curses.init_pair(3, curses.COLOR_BLACK, curses.COLOR_WHITE)
-        self.white = curses.color_pair(2)
 
     @staticmethod
     def get_char():
         """
         Returns a random character from the active character set
         """
-        return chars[randint(0, chars_len)]
+        return choice(chars)
 
     @staticmethod
-    def get_attr(node, above=False):
+    def get_attr(white_head=False):
         """
-        Returns either A_BOLD attribute or A_NORMAL based on Bold setting
-        "above=True" means it an extra green character used to overwrite the
-        while head character.
+        Returns either A_BOLD attribute or A_NORMAL based on Bold setting.
+        "white_head=True" means the character is the white one at the head of
+        a column, which is bold unless bold is off.
         """
         if args.no_bold:
             return curses.A_NORMAL
-        elif args.all_bold:
+        if args.all_bold or white_head:
             return curses.A_BOLD
-        else:
-            if node.white and not above:
-                return curses.A_BOLD
-            else:
-                return choice([curses.A_BOLD, curses.A_NORMAL])
+        return choice([curses.A_BOLD, curses.A_NORMAL])
 
     def draw(self, node):
         """
@@ -626,7 +640,7 @@ class Writer:
         y = node.y_coord
         x = node.x_coord
         character = ' '
-        attr = self.get_attr(node)
+        attr = self.get_attr(node.white)
         color = curses.color_pair(1)
         if node.n_type == 'writer':
             if not node.white and node.last_char:
@@ -638,33 +652,23 @@ class Writer:
             if node.white:
                 color = curses.color_pair(2)
 
-        try:
-            # Draw the character
-            self.screen.addstr(y, x, character, color | attr)
-            if node.white:
-                if node.last_char:
-                    # If it's a white node, also write a green character above
-                    # to overwrite last white character
-                    attr = self.get_attr(node, above=True)
-                    self.screen.addstr(y - 1, x, node.last_char,
-                                       curses.color_pair(1) | attr)
-                node.last_char = character
-        except curses.error:
-            # Override scrolling error if characters pushed off the screen.
-            pass
+        # Draw the character
+        safe_addstr(self.screen, y, x, character, color | attr)
+        if node.white:
+            if node.last_char:
+                # If it's a white node, also write a green character above
+                # to overwrite last white character
+                safe_addstr(self.screen, y - 1, x, node.last_char,
+                            curses.color_pair(1) | self.get_attr())
+            node.last_char = character
 
     def draw_flasher(self, flasher):
         """
-        Draws characters, included spaces to overwrite/erase characters.
+        Draws a new random character at the (y, x) position of a flasher.
         """
-        color = curses.color_pair(1)
-        attr = choice([curses.A_BOLD, curses.A_NORMAL])
-        y = flasher[0]
-        x = flasher[1]
-        try:
-            self.screen.addstr(y, x, self.get_char(), color | attr)
-        except curses.error:
-            pass
+        y, x = flasher
+        safe_addstr(self.screen, y, x, self.get_char(),
+                    curses.color_pair(1) | self.get_attr())
 
 
 ### Main loop
@@ -673,13 +677,7 @@ def _main(screen):
     writer = Writer(screen)
     stat = Status(screen)
     key = KeyHandler(screen, stat)
-    # Prevent single_wave mode from shutting down too early:
-    if args.single_wave:
-        wave_delay = 10
-    else:
-        wave_delay = 0
-
-    starttime = time.time()
+    deadline = None if runtime is None else time.monotonic() + runtime
 
     # Keep restarting however many times the screen resizes
     while True:
@@ -688,8 +686,7 @@ def _main(screen):
         async_clock = 5
         # Loop to draw the green rain
         while not canvas.size_changed:
-            if runtime is not None and time.time() - starttime > runtime:
-                sys.exit()
+            exit_if_expired(deadline)
             # Catch keypress
             if key.get():
                 continue
@@ -701,14 +698,13 @@ def _main(screen):
 
             for node in canvas.nodes:
 
-                if args.flashers:
-                    if node.n_type == 'writer' and not randint(0, 9):
-                        canvas.flashers.add((node.y_coord, node.x_coord))
-                    elif node.n_type == 'eraser':
-                        try:
-                            canvas.flashers.remove((node.y_coord, node.x_coord))
-                        except KeyError:
-                            pass
+                position = (node.y_coord, node.x_coord)
+                if node.n_type == 'eraser':
+                    # Forget erased flashers even while flashing is off, or
+                    # they reappear on blank cells when it is turned back on.
+                    canvas.flashers.discard(position)
+                elif args.flashers and not randint(0, 9):
+                    canvas.flashers.add(position)
 
                 if args.asynchronous:
                     if async_clock % node.async_speed == 0:
@@ -736,10 +732,11 @@ def _main(screen):
             # Rewrite nodes list without expired nodes
             canvas.nodes = [node for node in canvas.nodes if not node.expired]
 
-            if args.single_wave:
-                if len(canvas.nodes) == 0 and wave_delay < 0:
-                    sys.exit()
-                wave_delay -= 1
+            # A single wave is over once every column has spawned its eraser
+            # and the last node has left the screen.
+            if (args.single_wave and not canvas.nodes
+                    and all(col.drawing is False for col in canvas.columns)):
+                sys.exit()
 
             # End of loop, refresh screen
             if stat.countdown > 0:
@@ -755,7 +752,7 @@ def _main(screen):
                 canvas.size_changed = True
 
             # Add delay before next loop
-            curses.napms(key.delay)
+            wait_for_next_frame(key, deadline)
 
             # update async clock
             if async_clock:

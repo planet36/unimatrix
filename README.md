@@ -133,7 +133,7 @@ Emulating CMatrix (```unimatrix -n -s 96 -l 'o'```):
 ```
 USAGE
   unimatrix [-a] [-b] [-c COLOR] [-f] [-g COLOR] [-h] [-i] [-l CHARACTER_LIST]
-            [-n] [-o] [-s SPEED] [-u CUSTOM_CHARACTERS]
+            [-n] [-o] [-s SPEED] [-t TIME] [-u CUSTOM_CHARACTERS] [-w]
 
 OPTIONAL ARGUMENTS
   -a                   Asynchronous scroll. Lines will move at varied speeds.
@@ -171,7 +171,7 @@ OPTIONAL ARGUMENTS
 
   -w                   Single-wave mode: Does a single burst of green rain,
                        exits. You can put in a .bashrc file to run when your
-                       terminal launches. Works well with speed at 95. See -i
+                       terminal launches.  Works well with speed at 95.  See -i
                        to not block keyboard input during visual effect.
 
 LONG ARGUMENTS
@@ -186,7 +186,7 @@ LONG ARGUMENTS
   -s --speed=SPEED
   -n --no-bold
   -o --status-off
-  -t --time
+  -t --time=TIME
   -u --custom-characters=CUSTOM_CHARACTERS
   -w --single-wave
 
@@ -212,7 +212,7 @@ CHARACTER SETS
   r   Lowercase Roman numerals ( mcclllxxxxvvvvviiiiii )
   R   Uppercase Roman numerals ( MCCLLLXXXXVVVVVIIIIII )
   s   A subset of symbols actually used in the Matrix films ( -=*_+|:<>" )
-  S   All common keyboard symbols ( `-=~!z#$%^&*()_+[]{}|\;':",./<>?" )
+  S   All common keyboard symbols ( `-=~!@#$%^&*()_+[]{}|\;':",./<>? )
   u   Custom characters selected using -u switch
 
   For example: '-l naAS' or '--character-list=naAS' will give something similar
@@ -224,12 +224,13 @@ CHARACTER SETS
   * With most modern Linux terminals (gnome-terminal, konsole, lxterminal,
     xfce4-terminal, mate-terminal) simply having the font installed system-wide
     is enough. The terminal will fall back to it for the Klingon, meaning that
-    you don't have to select it in your terminal settings. 'Horta' seems not to
-    work in Konsole. Fonts may need to be set manually as fallbacks in
+    you don't have to select it in your terminal settings.  'Horta' seems not
+    to work in Konsole.  Fonts may need to be set manually as fallbacks in
     .Xresources for older terminals, such as urxvt and xterm.
 
 KEYBOARD CONTROL
-  SPACE, CTRL-c or q   exit
+  SPACE, ESC, q,       exit
+    or CTRL-c
   - or LEFT            decrease speed by 1
   + or RIGHT           increase speed by 1
   [ or DOWN            decrease speed by 10
