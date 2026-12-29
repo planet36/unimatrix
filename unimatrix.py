@@ -101,7 +101,7 @@ CHARACTER SETS
   B   Uppercase Glagolitic alphabet
   c   Lowercase Russian Cyrillic alphabet
   C   Uppercase Russian Cyrillic alphabet
-  e   A few common emoji ( ☺☻✌♡♥❤⚘❀❃❁✼☀✌♫♪☃❄❅❆☕☂★ )
+  e   A few common emoji ( ☺☻✌♡♥❤⚘❀❃❁✼☀♫♪☃❄❅❆☕☂★ )
   g   Lowercase Greek alphabet
   G   Uppercase Greek alphabet
   k   Japanese katakana (half-width)
@@ -249,7 +249,7 @@ char_set = {
     'B': 'ⰀⰁⰂⰃⰄⰌⰅⰆⰇⰈⰪⰊⰋⰍⰎⰏⰮⰐⰑⰒⰓⰔⰕⰫⰖⰗⰘⰙⰛⰜⰝⰞⰟⰬⰉⰠⰣⰡⰤⰥⰧⰨⰩⰚⰭⰢⰦ',
     'c': 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
     'C': 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',
-    'e': '☺☻✌♡♥❤⚘❀❃❁✼☀✌♫♪☃❄❅❆☕☂★',
+    'e': '☺☻✌♡♥❤⚘❀❃❁✼☀♫♪☃❄❅❆☕☂★',
     'g': 'αβγδεζηθικλμνξοπρστυφχψως',
     'G': 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ',
     'k': 'ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ',
